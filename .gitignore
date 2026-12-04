@@ -1,4 +1,5 @@
 data/
 checkpoints/
+figures/
 __pycache__/
 .venv/

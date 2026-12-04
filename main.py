@@ -21,8 +21,7 @@ torch.manual_seed(1)
 
 # The trained weights are saved here, so the model can be reused without training again
 TRAINED_MODEL_PATH: Path = PROJECT_ROOT / "checkpoints" / "edsr_x4.pt"
-# Saved after every epoch, so training can continue after a crash. On Colab, keep the
-# project folder on Google Drive: files on Colab's own disk disappear with the session.
+# Saved after every epoch, so training can continue after a crash
 CHECKPOINT_PATH: Path = PROJECT_ROOT / "checkpoints" / "edsr_x4_checkpoint.pt"
 # Figures for the report are saved here
 FIGURES_DIR: Path = PROJECT_ROOT / "figures"
@@ -76,8 +75,8 @@ def bicubic_baseline(
 
 # This part runs only when the file is started directly (python main.py), not on import
 if __name__ == "__main__":
-    # Training data: random patches. One batch has lr of shape (16, 3, 40, 40),
-    # the model input, and hr of shape (16, 3, 160, 160), the target
+    # Training data: random patches. One batch has lr of shape (16, 3, 48, 48),
+    # the model input, and hr of shape (16, 3, 192, 192), the target
     train_set: SRPatchDataset = load_dataset("train")
     # Average color (red, green, blue) of the training patches; EDSR subtracts it first
     train_mean: tuple[float, float, float] = train_set.get_means()
@@ -106,12 +105,12 @@ if __name__ == "__main__":
     # The paper counts minibatch updates, not epochs. The official EDSR code trains for
     # 300 epochs of 1000 batches of 16 (300,000 updates): the same epoch size as ours.
     # num_epochs is the total: after a crash, run main.py again and training continues
-    # from the last checkpoint until num_epochs epochs are done. This run uses one epoch.
+    # from the last checkpoint until num_epochs epochs are done.
     model = train(
         model,
         train_loader,
         checkpoint_path = CHECKPOINT_PATH,
-        num_epochs = 1,
+        num_epochs = 150,
     )
 
     # Save before evaluating, so the training is not lost if the evaluation fails.
